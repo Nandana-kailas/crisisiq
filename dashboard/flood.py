@@ -1,44 +1,78 @@
 import streamlit as st
 import pandas as pd
 import joblib
+from src.history import save_prediction
+
+from src.flood_utils import generate_features
 
 model = joblib.load("models/flood_model.pkl")
+
 
 def show():
 
     st.title("🌊 Flood Prediction")
 
-    rainfall = st.number_input("Rainfall", value=250.0)
+    state = st.selectbox(
+        "Select State",
+        [
+            "Kerala",
+            "Karnataka",
+            "Tamil Nadu",
+            "Other"
+        ]
+    )
 
-    temperature = st.number_input("Temperature", value=30.0)
+    rainfall = st.slider(
+        "Rainfall (mm)",
+        0,
+        500,
+        200
+    )
 
-    humidity = st.number_input("Humidity", value=85.0)
+    temperature = st.slider(
+        "Temperature (°C)",
+        10,
+        45,
+        30
+    )
 
-    river_level = st.number_input("River Level", value=6.5)
+    humidity = st.slider(
+        "Humidity (%)",
+        10,
+        100,
+        70
+    )
 
-    if st.button("Predict Flood Risk"):
+    if st.button("Predict Flood"):
 
-        data = pd.DataFrame({
+        features = generate_features(
+            state,
+            rainfall,
+            temperature,
+            humidity
+        )
 
-            "Rainfall":[rainfall],
-            "Temperature":[temperature],
-            "Humidity":[humidity],
-            "River_Level":[river_level]
+        df = pd.DataFrame([features])
 
-        })
+        prediction = model.predict(df)[0]
 
-        prediction = model.predict(data)[0]
+        probability = model.predict_proba(df)[0]
 
-        probability = model.predict_proba(data)[0]
+        confidence = max(probability) * 100
 
-        confidence = max(probability)*100
+        save_prediction(
+         "Flood",
+         "High Risk" if prediction == 1 else "Low Risk",
+         confidence
+        )
 
-        if prediction==1:
+        st.subheader("Prediction Result")
 
+        if prediction == 1:
             st.error("🚨 HIGH FLOOD RISK")
-
         else:
-
             st.success("✅ LOW FLOOD RISK")
 
-        st.info(f"Confidence : {confidence:.2f}%")
+        st.progress(int(confidence))
+
+        st.write(f"Confidence : **{confidence:.2f}%**")

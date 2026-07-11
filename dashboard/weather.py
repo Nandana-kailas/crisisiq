@@ -3,27 +3,40 @@ from src.weather_api import get_weather
 
 def show():
 
-    st.title("🌦 Live Weather")
+    st.title("🌦 Live Weather Dashboard")
 
     city = st.selectbox(
         "Select City",
-        ["Kochi", "Kozhikode", "Thrissur", "Kannur", "Thiruvananthapuram"]
+        [
+            "Kochi",
+            "Thiruvananthapuram",
+            "Kozhikode",
+            "Bengaluru",
+            "Chennai",
+            "Mumbai",
+            "Delhi"
+        ]
     )
 
-    weather = get_weather(city)
+    if st.button("Get Weather"):
 
-    if weather:
+        weather = get_weather(city)
 
-        c1, c2, c3, c4 = st.columns(4)
+        if weather:
 
-        c1.metric("🌡 Temperature", f"{weather['temperature']} °C")
+            col1, col2 = st.columns(2)
 
-        c2.metric("💧 Humidity", f"{weather['humidity']} %")
+            with col1:
+                st.metric("🌡 Temperature", f"{weather['temperature']} °C")
+                st.metric("💧 Humidity", f"{weather['humidity']} %")
+                st.metric("🌬 Wind Speed", f"{weather['wind']} m/s")
 
-        c3.metric("💨 Wind", f"{weather['wind']} m/s")
+            with col2:
+                st.metric("🧭 Pressure", f"{weather['pressure']} hPa")
+                st.metric("☁ Condition", weather["condition"])
 
-        c4.metric("☁ Condition", weather["condition"])
+            st.success("Live weather fetched successfully!")
 
-    else:
+        else:
 
-        st.error("Unable to fetch weather data.")
+            st.error("Unable to fetch weather.")

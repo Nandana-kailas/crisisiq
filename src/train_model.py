@@ -1,19 +1,27 @@
 import pandas as pd
+import joblib
 
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-import joblib
+from sklearn.metrics import accuracy_score
+from sklearn.preprocessing import LabelEncoder
 
 # Load dataset
-data = pd.read_csv("data/flood_data.csv")
+df = pd.read_csv("data/flood_data.csv")
+
+# Encode categorical columns
+label_encoder = LabelEncoder()
+
+df["Land Cover"] = label_encoder.fit_transform(df["Land Cover"])
+df["Soil Type"] = label_encoder.fit_transform(df["Soil Type"])
 
 # Features
-X = data[["Rainfall","Temperature","Humidity","River_Level"]]
+X = df.drop("Flood Occurred", axis=1)
 
 # Target
-y = data["Flood"]
+y = df["Flood Occurred"]
 
-# Split dataset
+# Split
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -21,16 +29,21 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-# Create model
-model = RandomForestClassifier()
+# Train
+model = RandomForestClassifier(
+    n_estimators=200,
+    random_state=42
+)
 
-# Train model
 model.fit(X_train, y_train)
 
-# Accuracy
-accuracy = model.score(X_test, y_test)
+# Predict
+pred = model.predict(X_test)
 
-print("Accuracy :", accuracy)
+# Accuracy
+accuracy = accuracy_score(y_test, pred)
+
+print(f"Accuracy : {accuracy:.4f}")
 
 # Save model
 joblib.dump(model, "models/flood_model.pkl")

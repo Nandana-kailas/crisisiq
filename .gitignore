@@ -1,0 +1,4 @@
+data/scam_data.csv
+*.pkl
+__pycache__/
+*.pyc
